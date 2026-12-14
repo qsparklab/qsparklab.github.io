@@ -47,7 +47,7 @@ function header(key,c){
 function footer(c,r,key){
  return `<footer>${img(c.logo,'Q-SPARK','footlogo',true)}<div class="affiliation">${external(c.departmentUrl,c.department)} <span>|</span> ${external(c.collegeUrl,c.college)}<br>${E(c.university)}</div>
  <div class="addresses"><p>Address : ${E(c.address)}</p><p>Phone : ${tel(c.phone)}</p><p>Mail : ${email(c.email)}</p></div>
- <div class="footlinks">${r.enabled?'<button data-open="recruitment">Recruitment</button>':''}<a href="admin/index.html">Admin</a></div>${c.image==='/media/contact1.webp'&&key==='contact'?'<p class="credit"><a target="_blank" rel="noopener noreferrer" href="https://science.nasa.gov/earth/earth-observatory/tokyo-at-night-8683/">Tokyo at Night</a> · Dan Tani / NASA · ISS016-E-27586</p>':''}</footer>
+ ${c.image==='/media/contact1.webp'&&key==='contact'?'<p class="credit"><a target="_blank" rel="noopener noreferrer" href="https://science.nasa.gov/earth/earth-observatory/tokyo-at-night-8683/">Tokyo at Night</a> · Dan Tani / NASA · ISS016-E-27586</p>':''}</footer>
  <button class="floating" data-open="inquiry" aria-label="Contact Q-SPARK Lab">${icon('chat')}</button>
  <dialog id="inquiry" class="inquiry">${close}<h2>Contact Us</h2><p>${icon('mail')} ${email(c.email)}</p><p>${icon('phone')} ${tel(c.phone)}</p><a href="contact.html">Directions</a></dialog>
  ${r.enabled?`<dialog class="recruitment" id="recruitment" lang="ko">${close}<div class="notice-brand">${img(c.logo,'Q-SPARK')}</div><h2>${E(r.heading)}</h2><p>${E(r.subtitle)}</p><div class="field"><strong>${E(r.fieldTitle)}</strong><ul>${list(r.fields)}</ul></div><h3>${E(r.closing)}</h3><p>${E(r.closingEn)}</p><strong class="invite">Email: ${email(c.email)}</strong></dialog>`:''}`;

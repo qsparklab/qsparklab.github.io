@@ -114,8 +114,6 @@ footer{text-align:center;padding:60px 18px 65px}
 .affiliation a:hover,.addresses a:hover{text-decoration:underline}
 .addresses{width:fit-content;max-width:95%;text-align:left;margin:55px auto}
 .addresses p+p{margin-top:10px}
-.footlinks{display:flex;justify-content:center;gap:22px;color:#4f566d;font-size:.9rem}
-.footlinks a{text-decoration:none}
 .floating{position:fixed;right:20px;bottom:16px;width:64px;aspect-ratio:1;background:var(--blue);color:#fff;border-radius:20px;display:grid;place-items:center;box-shadow:0 2px 8px #0002;z-index:2}
 .floating:hover{background:#112272;color:white}
 .floating svg{width:31px;height:31px}
