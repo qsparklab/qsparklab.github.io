@@ -5,7 +5,6 @@ export const fileFor=key=>(key==='home'?'index':key)+'.html';
 const routeHref=key=>key==='home'?'./':fileFor(key);
 export const labName='Q-SPARK Lab';
 export const labAlias='QSPARK';
-export const facultyDirectory='https://eess.ulsan.ac.kr/eess/6627';
 export function identity(d){
  const name=d.professor.name.trim().replace(/^Prof(?:essor)?\.?\s+/i,'');
  const atUlsan=/^University of Ulsan$/i.test(d.contact.university.trim());
@@ -66,17 +65,26 @@ function tabset(tabs){
 function professor(d){
  const p=d.professor,c=d.contact;
  const who=identity(d);
- const university=who.isKim?`<div class="faculty-identity" lang="ko"><strong>김병수 교수</strong> · ${external(facultyDirectory,'울산대학교 전기전자융합학부')}</div>`:'';
-
- return `<div class="prof-card"><div class="prof-top">${img(p.photo,who.isKim?p.name+" (김병수 교수)":p.name)}<div><h2>${E(p.name).replace(/^Prof\./,'<small>Prof.</small>')}</h2>${university}<p class="quote">${br(p.intro)}</p><p>${icon('mail')}${email(c.email)}</p><p>${icon('office')}<span>${br(p.office)}</span></p><p>${icon('phone')}${tel(c.phone)}</p></div></div>
+ return `<div class="prof-card"><div class="prof-top">${img(p.photo,who.isKim?p.name+" (김병수 교수)":p.name)}<div><h2>${E(p.name).replace(/^Prof\./,'<small>Prof.</small>')}</h2><p class="quote">${br(p.intro)}</p><p>${icon('mail')}${email(c.email)}</p><p>${icon('office')}<span>${br(p.office)}</span></p><p>${icon('phone')}${tel(c.phone)}</p></div></div>
  <section class="education"><h3>EDUCATION</h3><div>${lines(p.education).map(x=>`<p>${E(x)}</p>`).join('')}</div></section></div>`;
 }
+// Match literal text in the original citation, never inside escaped HTML or generated tags.
+function detailText(value,highlights){
+ const terms=[...new Set(lines(highlights).map(t=>t.trim()))].sort((a,b)=>b.length-a.length);
+ if(!terms.length)return br(value);
+ const literal=term=>term.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+ const pattern=new RegExp('('+terms.map(literal).join('|')+')','g');
+ return String(value??'').split(pattern).map((part,i)=>
+   i%2 ? '<strong>'+E(part)+'</strong>' : br(part)
+ ).join('');
+}
 function member(m,i){
- const card=`<div class="student">${img(m.photo,m.name,'portrait')||'<div class="portrait"></div>'}<div><h2>${E(m.name)} ${m.role?`<small>(${E(m.role)})</small>`:''}</h2><h3>${E(m.degree)}</h3>
+ const phone=String(m.phone??'').trim();
+ const card=(detail=false)=>`<div class="student">${img(m.photo,m.name,'portrait')||'<div class="portrait"></div>'}<div><h2>${E(m.name)} ${m.role?`<small>(${E(m.role)})</small>`:''}</h2><h3>${E(m.degree)}</h3>
  ${m.education?`<strong>Education</strong><ul>${list(m.education)}</ul>`:''}
  ${m.interests?`<strong>Research interests</strong><p>${br(m.interests)}</p>`:''}
- ${m.email?`<p class="student-mail">${icon('mail')} ${email(m.email)}</p>`:''}</div></div>`;
- return `<article class="profile">${card}<button class="more" data-open="student-${i}">View All</button></article><dialog id="student-${i}" class="details">${close}${card}<section><h3>Research</h3><p>${br(m.research)||'–'}</p><h3>Patent</h3><p>${br(m.patents)||'–'}</p></section></dialog>`;
+ ${m.email?`<p class="student-mail">${icon('mail')} ${email(m.email)}</p>`:''}${detail&&phone?`<p class="student-mail student-phone">${icon('phone')} ${tel(phone)}</p>`:''}</div></div>`;
+ return `<article class="profile">${card()}<button class="more" data-open="student-${i}">View All</button></article><dialog id="student-${i}" class="details">${close}${card(true)}<section><h3>Research</h3><p>${detailText(m.research,m.researchHighlight)||'–'}</p><h3>Patent</h3><p>${detailText(m.patents,m.patentHighlight)||'–'}</p></section></dialog>`;
 }
 function members(d){
  const tabs=[['professor','Professor',professor(d)]];
