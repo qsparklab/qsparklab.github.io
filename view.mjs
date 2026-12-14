@@ -1,6 +1,18 @@
 // HTML is generated at build time. The local editor uses these same templates.
 export const routes={home:'Home',members:'Members',research:'Research',publications:'Publications',gallery:'Gallery',contact:'Contact'};
 export const fileFor=key=>(key==='home'?'index':key)+'.html';
+// Link to the same home URL published in the sitemap, including project sites.
+const routeHref=key=>key==='home'?'./':fileFor(key);
+export const labName='Q-SPARK Lab';
+export const labAlias='QSPARK';
+export const facultyDirectory='https://eess.ulsan.ac.kr/eess/6627';
+export function identity(d){
+ const name=d.professor.name.trim().replace(/^Prof(?:essor)?\.?\s+/i,'');
+ const atUlsan=/^University of Ulsan$/i.test(d.contact.university.trim());
+ // Do not retain this Korean faculty identity if the CMS changes the principal investigator.
+ const isKim=atUlsan && /^(?:Byeongsu Kim|Kim,? Byeongsu|김병수)$/i.test(name);
+ return {name,atUlsan,isKim,koLab:isKim?'울산대학교 김병수 교수 연구실':''};
+}
 export const escape=v=>String(v??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 const E=escape, lines=v=>String(v||'').split(/\r?\n/).filter(x=>x.trim()), br=v=>E(v).replace(/\r?\n/g,'<br>');
 const items=v=>Array.isArray(v?.items)?v.items:[];
@@ -31,7 +43,7 @@ function emph(v,words){
  return s;
 }
 function header(key,c){
- return `<header class="mast frame"><a href="index.html" class="brand" aria-label="Q-SPARK Lab home">${img(c.logo,'Q-SPARK')}</a><button class="menu" aria-controls="site-nav" aria-expanded="false" aria-label="Menu"><span></span><span></span><span></span></button><nav id="site-nav" aria-label="Main navigation">${Object.entries(routes).map(([k,t])=>`<a href="${fileFor(k)}" ${key===k?'aria-current="page"':''}>${t}</a>`).join('')}</nav></header>`;
+ return `<header class="mast frame"><a href="./" class="brand" aria-label="Q-SPARK Lab home">${img(c.logo,'Q-SPARK')}</a><button class="menu" aria-controls="site-nav" aria-expanded="false" aria-label="Menu"><span></span><span></span><span></span></button><nav id="site-nav" aria-label="Main navigation">${Object.entries(routes).map(([k,t])=>`<a href="${routeHref(k)}" ${key===k?'aria-current="page"':''}>${t}</a>`).join('')}</nav></header>`;
 }
 function footer(c,r,key){
  return `<footer>${img(c.logo,'Q-SPARK','footlogo',true)}<div class="affiliation">${external(c.departmentUrl,c.department)} <span>|</span> ${external(c.collegeUrl,c.college)}<br>${E(c.university)}</div>
@@ -43,16 +55,24 @@ function footer(c,r,key){
 }
 function home(d){
  const h=d.home;
+ const who=identity(d);
+ const affiliation=who.isKim?`<a class="lab-identity" lang="ko" href="members.html#professor">${who.koLab}</a>`:'';
+ const summary=who.isKim?`<div class="lab-summary" lang="ko"><p>울산대 김병수 교수 연구팀은 콜로이드 양자점을 이용해 광자 하나까지 감지하는 광검출기를 개발합니다. 이 소자를 적외선 센서와 라이다(LiDAR)에 적용해 약한 빛을 정밀하게 측정하는 방법을 연구합니다.</p>
+ <nav aria-label="연구실 바로가기"><a href="members.html#professor">김병수 교수님 소개</a><a href="research.html">연구 주제</a><a href="publications.html">논문 및 특허</a></nav></div>`:'';
  const intro=h.introduction.split(/\r?\n\s*\n/).map(t=>`<p>${emph(t,['Quantum Photonics and Semiconductor Device Technologies','ultra-sensitive infrared sensors','photon-qubit–based quantum applications.','high-precision LiDAR sensors for wearable and mobile platforms.']).replace(/\r?\n/g,'<br>')}</p>`).join('');
- return `<div class="welcome"><h1>${E(h.title)}</h1><p>${E(h.subtitle)}</p></div>
- <div class="hero frame">${img(h.image,'','hero-img')}</div><article class="intro">${intro}</article>
+ return `<div class="welcome"><h1>${E(h.title)}</h1><p>${E(h.subtitle)}</p>${affiliation}</div>
+ <div class="hero frame">${img(h.image,'','hero-img')}</div><article class="intro">${intro}${summary}</article>
  <section class="news"><h2>${E(h.newsTitle)}</h2><p>${E(h.newsSubtitle)}</p>${items(d.news).map(n=>`<article>${img(n.image,n.title,'',true)}<div><time>${E(n.date)}</time><h3>${external(href(n.link)?(n.link.startsWith('10.')?'https://doi.org/':'')+n.link:'',n.title)}</h3><p>${br(n.description)}</p></div></article>`).join('')}</section>`;
 }
 function tabset(tabs){
  return `<div class="tabset"><div class="tabs" role="tablist" aria-label="Categories">${tabs.map(([id,label],i)=>`<button id="tab-${id}" role="tab" aria-controls="${id}" aria-selected="${!i}" tabindex="${i?-1:0}">${label}</button>`).join('')}</div>${tabs.map(([id,label,body],i)=>`<section role="tabpanel" id="${id}" aria-labelledby="tab-${id}" tabindex="0" ${i?'hidden':''}>${body||'<p class="empty">No entries yet.</p>'}</section>`).join('')}</div>`;
 }
-function professor(p,c){
- return `<div class="prof-card"><div class="prof-top">${img(p.photo,p.name)}<div><h2>${E(p.name).replace(/^Prof\./,'<small>Prof.</small>')}</h2><p class="quote">${br(p.intro)}</p><p>${icon('mail')}${email(c.email)}</p><p>${icon('office')}<span>${br(p.office)}</span></p><p>${icon('phone')}${tel(c.phone)}</p></div></div>
+function professor(d){
+ const p=d.professor,c=d.contact;
+ const who=identity(d);
+ const university=who.isKim?`<div class="faculty-identity" lang="ko"><strong>김병수 교수</strong> · ${external(facultyDirectory,'울산대학교 전기전자융합학부')}</div>`:'';
+
+ return `<div class="prof-card"><div class="prof-top">${img(p.photo,who.isKim?p.name+" (김병수 교수)":p.name)}<div><h2>${E(p.name).replace(/^Prof\./,'<small>Prof.</small>')}</h2>${university}<p class="quote">${br(p.intro)}</p><p>${icon('mail')}${email(c.email)}</p><p>${icon('office')}<span>${br(p.office)}</span></p><p>${icon('phone')}${tel(c.phone)}</p></div></div>
  <section class="education"><h3>EDUCATION</h3><div>${lines(p.education).map(x=>`<p>${E(x)}</p>`).join('')}</div></section></div>`;
 }
 function member(m,i){
@@ -63,7 +83,7 @@ function member(m,i){
  return `<article class="profile">${card}<button class="more" data-open="student-${i}">View All</button></article><dialog id="student-${i}" class="details">${close}${card}<section><h3>Research</h3><p>${br(m.research)||'–'}</p><h3>Patent</h3><p>${br(m.patents)||'–'}</p></section></dialog>`;
 }
 function members(d){
- const tabs=[['professor','Professor',professor(d.professor,d.contact)]];
+ const tabs=[['professor','Professor',professor(d)]];
  for(const [id,label] of [['phd','Ph.D.'],['ms','M.S.'],['undergraduate','Undergraduate']]){
   tabs.push([id,label,items(d.members).map((m,i)=>m.group===label?member(m,i):'').join('')]);
  }
