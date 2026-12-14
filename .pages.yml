@@ -1,0 +1,365 @@
+media:
+  input: public/media
+  output: /media
+content:
+- name: home
+  label: 홈페이지
+  type: file
+  path: content/home.json
+  format: json
+  fields:
+  - name: title
+    label: 메인 제목
+    type: string
+    required: true
+  - name: subtitle
+    label: 연구실 정식 명칭
+    type: string
+    required: true
+  - name: image
+    label: 대표 이미지
+    type: image
+    required: true
+  - name: introduction
+    label: 연구실 소개
+    type: text
+    required: true
+    description: 문단 사이에 빈 줄을 넣으세요.
+  - name: newsTitle
+    label: 소식 제목
+    type: string
+    required: true
+  - name: newsSubtitle
+    label: 소식 부제
+    type: string
+    required: true
+- name: news
+  label: 연구실 소식
+  type: file
+  path: content/news.json
+  format: json
+  fields:
+  - name: items
+    label: 연구실 소식
+    type: object
+    list: true
+    fields:
+    - name: title
+      label: 소식 제목
+      type: string
+      required: true
+    - name: date
+      label: 날짜
+      type: string
+      required: true
+    - name: description
+      label: 내용
+      type: text
+    - name: image
+      label: 관련 사진
+      type: image
+    - name: link
+      label: 원문 링크
+      type: string
+      description: https://로 시작하는 전체 주소 또는 DOI를 입력하세요.
+- name: recruit
+  label: 모집 공지
+  type: file
+  path: content/recruit.json
+  format: json
+  fields:
+  - name: enabled
+    label: 처음 방문할 때 공지 표시
+    type: boolean
+  - name: heading
+    label: 모집 안내
+    type: string
+    required: true
+  - name: subtitle
+    label: 영문 안내
+    type: string
+  - name: fieldTitle
+    label: 분야 제목
+    type: string
+    required: true
+  - name: fields
+    label: 모집 분야 · 한 줄에 하나씩
+    type: text
+    required: true
+  - name: closing
+    label: 맺음말
+    type: string
+    required: true
+  - name: closingEn
+    label: 영문 맺음말
+    type: string
+- name: professor
+  label: 교수님
+  type: file
+  path: content/professor.json
+  format: json
+  fields:
+  - name: name
+    label: 성함 및 직함
+    type: string
+    required: true
+  - name: photo
+    label: 프로필 사진
+    type: image
+    required: true
+  - name: intro
+    label: 인사말
+    type: text
+  - name: office
+    label: 연구실 위치
+    type: text
+    required: true
+  - name: education
+    label: 학력 · 한 줄에 하나씩
+    type: text
+    required: true
+- name: members
+  label: 연구원
+  type: file
+  path: content/members.json
+  format: json
+  fields:
+  - name: items
+    label: 연구원
+    type: object
+    list: true
+    fields:
+    - name: name
+      label: 성명
+      type: string
+      required: true
+    - name: group
+      label: 분류
+      type: select
+      required: true
+      options:
+        values:
+        - Ph.D.
+        - M.S.
+        - Undergraduate
+    - name: degree
+      label: 학위 과정
+      type: string
+      required: true
+    - name: role
+      label: 직책
+      type: string
+    - name: photo
+      label: 프로필 사진
+      type: image
+    - name: email
+      label: 공개 이메일
+      type: string
+    - name: education
+      label: 학력 · 한 줄에 하나씩
+      type: text
+    - name: interests
+      label: 연구 분야 · 한 줄에 하나씩
+      type: text
+    - name: research
+      label: 상세창의 연구 실적
+      type: text
+    - name: patents
+      label: 상세창의 특허
+      type: text
+- name: research
+  label: 연구 주제
+  type: file
+  path: content/research.json
+  format: json
+  fields:
+  - name: items
+    label: 연구 주제
+    type: object
+    list: true
+    fields:
+    - name: title
+      label: 연구 제목
+      type: string
+      required: true
+    - name: description
+      label: 연구 설명
+      type: text
+      required: true
+    - name: image1
+      label: 대표 그림
+      type: image
+    - name: image2
+      label: 추가 그림 1
+      type: image
+    - name: image3
+      label: 추가 그림 2
+      type: image
+    - name: image4
+      label: 추가 그림 3
+      type: image
+- name: journals
+  label: 학술지 논문
+  type: file
+  path: content/journals.json
+  format: json
+  fields:
+  - name: items
+    label: 학술지 논문
+    type: object
+    list: true
+    fields:
+    - name: title
+      label: 논문 제목
+      type: text
+      required: true
+    - name: authors
+      label: 저자 전체
+      type: text
+      required: true
+    - name: journal
+      label: 저널 · 권(호) · 쪽 · 연도
+      type: string
+      required: true
+    - name: highlight
+      label: 추가로 굵게 표시할 저자
+      type: string
+    - name: link
+      label: 원문 링크
+      type: string
+      description: https://로 시작하는 전체 주소 또는 DOI를 입력하세요.
+- name: patent
+  label: 특허
+  type: file
+  path: content/patent.json
+  format: json
+  fields:
+  - name: items
+    label: 특허
+    type: object
+    list: true
+    fields:
+    - name: title
+      label: 제목
+      type: text
+      required: true
+    - name: details
+      label: 저자 · 행사명 또는 출원 정보
+      type: text
+      required: true
+    - name: link
+      label: 원문 링크
+      type: string
+      description: https://로 시작하는 전체 주소 또는 DOI를 입력하세요.
+- name: conference
+  label: 학회 발표
+  type: file
+  path: content/conference.json
+  format: json
+  fields:
+  - name: items
+    label: 학회 발표
+    type: object
+    list: true
+    fields:
+    - name: title
+      label: 제목
+      type: text
+      required: true
+    - name: details
+      label: 저자 · 행사명 또는 출원 정보
+      type: text
+      required: true
+    - name: link
+      label: 원문 링크
+      type: string
+      description: https://로 시작하는 전체 주소 또는 DOI를 입력하세요.
+- name: gallery
+  label: 갤러리
+  type: file
+  path: content/gallery.json
+  format: json
+  fields:
+  - name: items
+    label: 갤러리
+    type: object
+    list: true
+    fields:
+    - name: title
+      label: 날짜 또는 제목
+      type: string
+      required: true
+    - name: caption
+      label: 사진 설명
+      type: string
+    - name: image
+      label: 사진
+      type: image
+      required: true
+- name: contact
+  label: 연락처와 공통 이미지
+  type: file
+  path: content/contact.json
+  format: json
+  fields:
+  - name: email
+    label: 대표 이메일
+    type: string
+    required: true
+  - name: phone
+    label: 대표 전화번호
+    type: string
+    required: true
+  - name: address
+    label: 주소
+    type: string
+    required: true
+  - name: map
+    label: 지도 위치 · 위도,경도 또는 주소
+    type: string
+    required: true
+  - name: department
+    label: 학부명
+    type: string
+    required: true
+  - name: departmentUrl
+    label: 학부 홈페이지
+    type: string
+    required: true
+  - name: college
+    label: 대학명
+    type: string
+    required: true
+  - name: collegeUrl
+    label: 대학 홈페이지
+    type: string
+    required: true
+  - name: university
+    label: 학교명
+    type: string
+    required: true
+  - name: logo
+    label: 로고
+    type: image
+    required: true
+  - name: image
+    label: Contact 배경
+    type: image
+    required: true
+  - name: membersCover
+    label: Members 배경
+    type: image
+    required: true
+  - name: researchCover
+    label: Research 배경
+    type: image
+    required: true
+  - name: publicationsCover
+    label: Publications 배경
+    type: image
+    required: true
+  - name: galleryCover
+    label: Gallery 배경
+    type: image
+    required: true
+
