@@ -1,0 +1,25 @@
+// Shared by the form preview and Pages CMS. The editable files are in content/.
+const req = (name,label,type='string',more={}) => ({name,label,type,required:true,...more});
+const opt = (name,label,type='string',more={}) => ({name,label,type,...more});
+const img = (name,label) => req(name,label,'image');
+const file = (name,label,fields) => ({name,label,type:'file',path:'content/'+name+'.json',format:'json',fields});
+const many = (name,label,fields) => file(name,label,[
+  {name:'items',label,type:'object',list:true,fields}
+]);
+const link = opt('link','원문 링크','string',{description:'https://로 시작하는 전체 주소 또는 DOI를 입력하세요.'});
+const entry = [req('title','제목','text'),req('details','저자 · 행사명 또는 출원 정보','text'),link];
+export const schema={
+ media:{input:'public/media',output:'/media'},
+ content:[
+ file('home','홈페이지',[req('title','메인 제목'),req('subtitle','연구실 정식 명칭'),img('image','대표 이미지'),req('introduction','연구실 소개','text',{description:'문단 사이에 빈 줄을 넣으세요.'}),req('newsTitle','소식 제목'),req('newsSubtitle','소식 부제')]),
+ many('news','연구실 소식',[req('title','소식 제목'),req('date','날짜'),opt('description','내용','text'),opt('image','관련 사진','image'),link]),
+ file('recruit','모집 공지',[opt('enabled','처음 방문할 때 공지 표시','boolean'),req('heading','모집 안내'),opt('subtitle','영문 안내'),req('fieldTitle','분야 제목'),req('fields','모집 분야 · 한 줄에 하나씩','text'),req('closing','맺음말'),opt('closingEn','영문 맺음말')]),
+ file('professor','교수님',[req('name','성함 및 직함'),img('photo','프로필 사진'),opt('intro','인사말','text'),req('office','연구실 위치','text'),req('education','학력 · 한 줄에 하나씩','text')]),
+ many('members','연구원',[req('name','성명'),req('group','분류','select',{options:{values:['Ph.D.','M.S.','Undergraduate']}}),req('degree','학위 과정'),opt('role','직책'),opt('photo','프로필 사진','image'),opt('email','공개 이메일'),opt('education','학력 · 한 줄에 하나씩','text'),opt('interests','연구 분야 · 한 줄에 하나씩','text'),opt('research','상세창의 연구 실적','text'),opt('patents','상세창의 특허','text')]),
+ many('research','연구 주제',[req('title','연구 제목'),req('description','연구 설명','text'),opt('image1','대표 그림','image'),opt('image2','추가 그림 1','image'),opt('image3','추가 그림 2','image'),opt('image4','추가 그림 3','image')]),
+ many('journals','학술지 논문',[req('title','논문 제목','text'),req('authors','저자 전체','text'),req('journal','저널 · 권(호) · 쪽 · 연도'),opt('highlight','추가로 굵게 표시할 저자'),link]),
+ many('patent','특허',entry),many('conference','학회 발표',entry),
+ many('gallery','갤러리',[req('title','날짜 또는 제목'),opt('caption','사진 설명'),img('image','사진')]),
+ file('contact','연락처와 공통 이미지',[req('email','대표 이메일'),req('phone','대표 전화번호'),req('address','주소'),req('map','지도 위치 · 위도,경도 또는 주소'),req('department','학부명'),req('departmentUrl','학부 홈페이지'),req('college','대학명'),req('collegeUrl','대학 홈페이지'),req('university','학교명'),img('logo','로고'),img('image','Contact 배경'),img('membersCover','Members 배경'),img('researchCover','Research 배경'),img('publicationsCover','Publications 배경'),img('galleryCover','Gallery 배경')])
+ ]};
+

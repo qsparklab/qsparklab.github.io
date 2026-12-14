@@ -1,0 +1,88 @@
+{
+  "items": [
+    {
+      "name": "Navid Raza",
+      "role": "",
+      "group": "Ph.D.",
+      "degree": "Ph.D.",
+      "photo": "/media/people2.webp",
+      "education": "Ph.D. in Department of Electrical Electronic Engineering, Ulsan Univ.\nM.S. in Department of Electrical Engineering/Control and Electric Machinary. Power Conversion Major, Youngnam Univ. (2019)\nB.S. in Department Electronic Engineering, Bahauddin Zakariya Univ. (2014)",
+      "interests": "Active Quenching",
+      "email": "rizvi.navid@hotmail.com",
+      "research": "1. Raza, S.N., Raza ur Rehman, H., Lee, S.G., Sang Choi, G., Artificial Intelligence based Camera Calibration. 2019 15th International Wireless Communications & Mobile Computing Conference (IWCMC), 1564–1569. 2019.",
+      "patents": ""
+    },
+    {
+      "name": "Seungho Woo",
+      "role": "Lab Manager",
+      "group": "M.S.",
+      "degree": "M.S.",
+      "photo": "/media/people3.webp",
+      "education": "M.S. in Department of Electrical Electronic Computing Engineering, Ulsan Univ.\nB.S. in Department of Electrical Electronic Enginnering, Ulsan Univ. (2026)",
+      "interests": "Colloidal Quantum Dot\nYOLO",
+      "email": "wbo0480@naver.com",
+      "research": "1. Woo, S., Kim, C.*, Kim, B.*, Development of a YOLO-Based Deep Learning Algorithm For High-Precision Small Object Detection in Real-Time Hot Spot Analysis of Solar Panels. Current Photovoltaic Research 14(1), 38–47. 2026.\n2. In Process",
+      "patents": "1. \"YOLO 기반 태양광 패널의 핫스팟 탐지 시스템 및 핫스팟 탐지 방법\" 김병수 우승호 김창조 , 10-2026-0006919 , 대한민국 , 출원 2026.01.14.\n2. In Process"
+    },
+    {
+      "name": "Phuong Uyen Phung",
+      "role": "",
+      "group": "M.S.",
+      "degree": "M.S.-Ph.D. Integrated",
+      "photo": "/media/people4.webp",
+      "education": "M.S. in Department of Electrical Electronic Computing Engineering, Ulsan Univ.\nB.S. in Department of Fundamental Science, Phenikaa Univ. (2026)",
+      "interests": "Device Simulation",
+      "email": "phungphuonguyen1@gmail.com",
+      "research": "1. Uyen, P.P., Kim, B.*, From Materials to Devices: Multiscale Modeling of Colloidal Quantum Dot Optoelectronics. Nanomaterials 16(21), 1338. 2026.",
+      "patents": ""
+    },
+    {
+      "name": "Donggyu Lim",
+      "role": "",
+      "group": "M.S.",
+      "degree": "B.S.-M.S. Integrated",
+      "photo": "/media/people5.webp",
+      "education": "B.S. in Department of Electrical Electronic Engineering, Ulsan Univ. (2027), 예정",
+      "interests": "3D LiDAR\nColloidal Quantum Dot",
+      "email": "ab721212@gmail.com",
+      "research": "1. In Process",
+      "patents": "1. In Process"
+    },
+    {
+      "name": "Sangyun Park",
+      "role": "",
+      "group": "M.S.",
+      "degree": "M.S.",
+      "photo": "/media/people6.webp",
+      "education": "B.S. in Department of Electrical Electronic Engineering, Ulsan Univ. (2027), 예정",
+      "interests": "Bio Healthcare\nUV Arc Detect",
+      "email": "sangyunpark951@gmail.com",
+      "research": "",
+      "patents": ""
+    },
+    {
+      "name": "Jeongchan Kim",
+      "role": "",
+      "group": "Undergraduate",
+      "degree": "Undergraduate",
+      "photo": "/media/people7.webp",
+      "education": "B.S. in Department of Electrical Electronic Engineering, Ulsan Univ. (2028), 예정",
+      "interests": "Colloidal Quantum Dot",
+      "email": "jeongchan4487@gmail.com",
+      "research": "",
+      "patents": ""
+    },
+    {
+      "name": "Jinseong Jeong",
+      "role": "",
+      "group": "Undergraduate",
+      "degree": "Undergraduate",
+      "photo": "/media/people8.webp",
+      "education": "B.S. in Department of Electrical Electronic Engineering, Ulsan Univ. (2028), 예정",
+      "interests": "Passive Quenching\nColloidal Quantum Dot",
+      "email": "jjs040809@gmail.com",
+      "research": "",
+      "patents": ""
+    }
+  ]
+}

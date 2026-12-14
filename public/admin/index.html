@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>편집실 | Q-SPARK Lab</title>
+<link rel="stylesheet" href="admin.css">
+<script type="module" src="editor.js"></script>
+</head><body>
+<header><a class="logo" href="../index.html" aria-label="홈페이지로 이동"><img src="../media/logo.webp" alt="Q-SPARK"></a><span>홈페이지 관리</span><a class="back" href="../index.html">홈페이지 보기</a><a class="primary" href="https://app.pagescms.org/" target="_blank" rel="noopener noreferrer">Pages CMS에서 편집</a></header>
+<div class="layout"><nav aria-label="편집 항목" id="nav"></nav>
+<main>
+<div class="notice"><div><strong id="status">초안 편집</strong><p id="hint">초안은 이 브라우저에만 저장돼요. 실제 게시와 팀 편집은 Pages CMS에서 진행하세요.</p></div><button id="help" type="button">게시 방법</button></div>
+<div class="bar"><h1 id="title">불러오는 중</h1><button id="new" class="primary" hidden>항목 추가</button><button id="show">미리보기</button></div>
+<div class="panes"><aside hidden><input id="find" type="search" aria-label="목록 검색" placeholder="목록에서 검색"><div id="entries"></div></aside>
+<section id="edit"><div id="tools"></div><form id="form"></form><div class="bottom"><button id="save" class="primary">초안 저장</button><button id="export">수정 파일 받기</button><button id="reset">초기화</button></div></section></div>
+<p id="feedback" role="status" aria-live="polite"></p>
+<noscript>초안을 편집하려면 자바스크립트를 켜 주세요.</noscript>
+</main></div>
+<dialog id="guide"><div class="bar"><h2>팀 편집과 게시</h2><button data-close>닫기</button></div>
+<p>이 화면에서 수정하면 개인 초안만 바뀝니다. 외부에 공개하기 전 사진과 연락처를 확인하세요.</p>
+<ol><li>관리자가 먼저 연구실 GitHub 저장소를 Pages CMS와 연결하고 편집자를 초대합니다.</li>
+<li>초대받은 이메일로 Pages CMS에 로그인하고 연구실 프로젝트에서 <b>main</b>을 선택하세요.</li>
+<li>왼쪽에서 원하는 항목을 골라 글이나 사진을 수정하세요. 이곳의 개인 초안은 자동으로 전송되지 않아요. 초안의 내용을 복사해 붙여넣어도 됩니다.</li>
+<li>Pages CMS에서 <b>Save</b>를 누르면 GitHub에서 홈페이지를 다시 만듭니다. 배포가 완료되면 새로고침해 확인하세요.</li></ol>
+<p>저장소 관리자는 ‘수정 파일 받기’로 현재 메뉴의 데이터와 새 이미지를 내려받아 저장소의 같은 위치에 반영할 수도 있어요. 변경 전에 다른 사람의 최근 수정을 확인하세요.</p>
+<a class="primary" href="https://app.pagescms.org/" target="_blank" rel="noopener noreferrer">Pages CMS 열기</a></dialog>
+<dialog id="preview"><div class="bar"><h2>초안 미리보기</h2><button id="mobile">모바일 보기</button><button data-close>닫기</button></div><iframe title="편집한 페이지"></iframe></dialog>
+</body></html>

@@ -1,0 +1,27 @@
+{
+  "items": [
+    {
+      "title": "Development of AI model for quantum dot single photon detector",
+      "description": "YOLO (You Only Look Once) is a deep-learning–based object detection model that identifies and localizes objects in images. In this research, we develop a YOLO model optimized for detecting specific target objects using images captured by a quantum dot single photon detector, enabling detection under extremely low-light, photon-limited conditions.",
+      "image1": "/media/research2.webp"
+    },
+    {
+      "title": "Quantum qubit and LiDAR sensors",
+      "description": "Our research team is working on qubit control and next-generation LiDAR sensor system applications for quantum computing to apply high-performance quantum dot devices to real industries. It is contributing to the precision of autonomous driving technology by exploring the possibility of implementing qubits using quantum dot's quantum confinement effect and developing an optical sensor module for high-resolution LiDAR that can detect long distances. It is leading innovation in the future quantum technology and mobility market through convergence research ranging from materials to systems.",
+      "image1": "/media/research3.webp",
+      "image2": "/media/research4.webp",
+      "image3": "/media/research5.webp",
+      "image4": "/media/research6.webp"
+    },
+    {
+      "title": "Quantum dot single photon detector",
+      "description": "Taking advantage of the excellent photoelectric conversion properties of the synthesized quantum dot, our research team is studying a single photon detector (SPAD) device that can detect photons, the smallest unit of light, individually. Through the structural design of the quantum dot layer, we are focusing on optimizing semiconductor device processes that maximize detection efficiency (PDE) and minimize dark current. This high-sensitivity sensor device technology is the core foundation of quantum cryptographic communication and ultra-precise optical measurement.",
+      "image1": "/media/research7.webp"
+    },
+    {
+      "title": "Quantum dot material synthesis",
+      "description": "Our research team is studying the synthesis of next-generation quantum dot materials that can maximize optical properties through particle size and component control. In particular, we focus on increasing the luminous efficiency materials and securing high-precision synthetic process technology that can maintain physical and chemical stability even in external environments. Through this, we would like to provide customized nanomaterial solutions optimized for sensor and quantum information communication beyond displays.",
+      "image1": "/media/research8.webp"
+    }
+  ]
+}
