@@ -55,13 +55,9 @@ function footer(c,r,key){
 }
 function home(d){
  const h=d.home;
- const who=identity(d);
- const affiliation=who.isKim?`<a class="lab-identity" lang="ko" href="members.html#professor">${who.koLab}</a>`:'';
- const summary=who.isKim?`<div class="lab-summary" lang="ko"><p>울산대 김병수 교수 연구팀은 콜로이드 양자점을 이용해 광자 하나까지 감지하는 광검출기를 개발합니다. 이 소자를 적외선 센서와 라이다(LiDAR)에 적용해 약한 빛을 정밀하게 측정하는 방법을 연구합니다.</p>
- <nav aria-label="연구실 바로가기"><a href="members.html#professor">김병수 교수님 소개</a><a href="research.html">연구 주제</a><a href="publications.html">논문 및 특허</a></nav></div>`:'';
  const intro=h.introduction.split(/\r?\n\s*\n/).map(t=>`<p>${emph(t,['Quantum Photonics and Semiconductor Device Technologies','ultra-sensitive infrared sensors','photon-qubit–based quantum applications.','high-precision LiDAR sensors for wearable and mobile platforms.']).replace(/\r?\n/g,'<br>')}</p>`).join('');
- return `<div class="welcome"><h1>${E(h.title)}</h1><p>${E(h.subtitle)}</p>${affiliation}</div>
- <div class="hero frame">${img(h.image,'','hero-img')}</div><article class="intro">${intro}${summary}</article>
+ return `<div class="welcome"><h1>${E(h.title)}</h1><p>${E(h.subtitle)}</p></div>
+ <div class="hero frame">${img(h.image,'','hero-img')}</div><article class="intro">${intro}</article>
  <section class="news"><h2>${E(h.newsTitle)}</h2><p>${E(h.newsSubtitle)}</p>${items(d.news).map(n=>`<article>${img(n.image,n.title,'',true)}<div><time>${E(n.date)}</time><h3>${external(href(n.link)?(n.link.startsWith('10.')?'https://doi.org/':'')+n.link:'',n.title)}</h3><p>${br(n.description)}</p></div></article>`).join('')}</section>`;
 }
 function tabset(tabs){
