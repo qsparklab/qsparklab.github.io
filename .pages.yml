@@ -155,6 +155,10 @@ content:
     - name: email
       label: 공개 이메일
       type: string
+    - name: phone
+      label: 공개 전화번호 · 상세창 전용
+      type: string
+      description: 비워 두면 표시되지 않습니다. 공개에 동의한 번호만 입력하세요. 게시하면 GitHub 저장소와 변경 이력에도 남습니다.
     - name: education
       label: 학력 · 한 줄에 하나씩
       type: text
@@ -164,9 +168,17 @@ content:
     - name: research
       label: 상세창의 연구 실적
       type: text
+    - name: researchHighlight
+      label: 논문에서 굵게 표시할 텍스트
+      type: text
+      description: 위 연구 실적에서 강조할 부분을 그대로 복사해 한 줄에 하나씩 입력하세요. 쉼표와 마침표도 포함할 수 있습니다. 비우면 강조하지 않습니다.
     - name: patents
       label: 상세창의 특허
       type: text
+    - name: patentHighlight
+      label: 특허에서 굵게 표시할 텍스트
+      type: text
+      description: 위 특허에서 강조할 이름이나 문구를 그대로 복사해 한 줄에 하나씩 입력하세요. 비우면 강조하지 않습니다.
 - name: research
   label: 연구 주제
   type: file
