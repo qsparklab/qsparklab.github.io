@@ -1,5 +1,5 @@
 import {schema} from './schema.mjs';
-import {body,albumPhotos,escape as E} from './view.mjs';
+import {body,albumPhotos,thumbnail,escape as E} from './view.mjs';
 const $=s=>document.querySelector(s);
 const clone=o=>structuredClone(o);
 const {data:initial,repo}=await fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('data.json');return r.json()});
@@ -26,6 +26,7 @@ function nav(){
 }
 function render(){
  nav(); $('#title').textContent=file.label;
+ $('#new').textContent='＋ Add item · 맨 위에 추가';
  $('aside').hidden=$('#new').hidden=!many();
  $('#save').textContent=dirty.has(name)?'초안 저장 *':'초안 저장';
  showRows(); showForm();
@@ -34,7 +35,7 @@ function showRows(){
  if(!many())return;
  const filter=$('#find').value.trim().toLocaleLowerCase();
  $('#entries').innerHTML=rows().map((r,i)=>{
-  const title=r.name||r.title||'새 항목';
+  const title='Item '+(i+1)+' · '+(name==='gallery'?[r.title||'새 행사',r.caption].filter(Boolean).join(' '):r.name||r.title||'새 항목');
   const text=Object.values(r).filter(x=>typeof x==='string'&&!x.startsWith('data:')).join(' ').toLocaleLowerCase();
   return text.includes(filter)?`<button data-i="${i}" aria-current="${i===idx}"><span>${E(title)}</span></button>`:'';
  }).join('')||'<p>표시할 항목이 없습니다.</p>';
@@ -60,6 +61,79 @@ async function resizePhoto(image){
  }catch{throw Error('사진을 열 수 없어요. 다른 파일을 선택하세요.')}
  finally{pic?.close()}
 }
+// Render the same framing rules as the public list. This does not change image files.
+function frameControls(host,row,changed){
+ const box=document.createElement('section');
+ box.className='thumb-control';
+ box.innerHTML=`<div class="thumb-heading"><strong>목록 미리보기</strong><button type="button" class="thumb-reset">기본값 복원</button></div>
+ <div class="thumb-edit">
+  <div class="thumb-stage"><div class="album-art"><img alt="대표 사진 미리보기" draggable="false"></div></div>
+  <div class="thumb-options">
+   <label>미리보기 비율<input type="text" name="thumbRatio" placeholder="4:3" autocomplete="off"></label>
+   <div class="thumb-presets">${['원본','4:3','3:4','1:1','16:9','4:5','9:16'].map(v=>'<button type="button">'+v+'</button>').join('')}</div>
+   <label class="thumb-check"><input name="thumbFill" type="checkbox">틀 가득 채우기</label>
+   ${[['Zoom','배율',25,300],['X','가로 위치',0,100],['Y','세로 위치',0,100]].map(([key,label,min,max])=>
+    `<label class="thumb-slider">${label}<input type="range" name="thumb${key}" min="${min}" max="${max}" step="1"><output></output></label>`
+   ).join('')}
+   <p class="thumb-note" role="status"></p>
+  </div>
+ </div>`;
+ host.append(box);
+ const art=box.querySelector('.album-art'),picture=art.querySelector('img');
+ const ratio=box.querySelector('[name=thumbRatio]'),fill=box.querySelector('[name=thumbFill]');
+ const sliders=[...box.querySelectorAll('[type=range]')],buttons=[...box.querySelectorAll('.thumb-presets button')];
+ const note=box.querySelector('.thumb-note');
+ function paint(){
+  const t=thumbnail(row);
+  const wh=t.ratio==='원본'?picture.naturalWidth/picture.naturalHeight:t.ratio.split(':').reduce((w,h)=>w/h);
+  const limit=Number.isFinite(wh)&&wh>0?Math.round(340*wh):340;
+  art.setAttribute('style',t.style+';max-width:'+limit+'px');
+  fill.checked=t.fill;
+  buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.textContent===t.ratio)));
+  sliders.forEach((s,i)=>{
+   s.value=[t.zoom,t.x,t.y][i];
+   s.nextElementSibling.textContent=s.value+'%';
+  });
+  const raw=String(row.thumbRatio||'').replace(/\s+/g,'').replace('/',':');
+  const invalid=raw&&raw!==t.ratio&&raw.toLowerCase()!=='auto';
+  note.textContent=invalid?'비율을 확인하세요. 1:4~4:1 범위로 입력하면 됩니다. 현재 4:3으로 표시합니다.':
+   '잘리거나 여백이 있는 방향으로 사진을 끌어 위치를 조절하세요. 상세 사진은 바뀌지 않습니다.';
+ }
+ function show(src){
+  const path=src?shownImage(src):'';
+  box.hidden=!path;
+  if(path&&picture.getAttribute('src')!==path)picture.src=path;
+  ratio.value=row.thumbRatio||'4:3';
+  paint();
+ }
+ picture.onload=paint;
+ function update(){paint();changed()}
+ ratio.oninput=()=>{row.thumbRatio=ratio.value.trim();update()};
+ buttons.forEach(b=>b.onclick=()=>{ratio.value=row.thumbRatio=b.textContent;update()});
+ fill.onchange=()=>{row.thumbFill=fill.checked;update()};
+ sliders.forEach(s=>s.oninput=()=>{row[s.name]=Number(s.value);update()});
+ box.querySelector('.thumb-reset').onclick=()=>{
+  for(const k of ['thumbRatio','thumbFill','thumbZoom','thumbX','thumbY'])delete row[k];
+  ratio.value='4:3';update();
+ };
+ let drag=null;
+ art.onpointerdown=e=>{
+  if(e.button!==0||!e.isPrimary||!picture.naturalWidth)return;
+  const t=thumbnail(row),w=art.clientWidth,h=art.clientHeight;
+  const factor=(t.fill?Math.max:Math.min)(w/picture.naturalWidth,h/picture.naturalHeight)*t.zoom/100;
+  drag={id:e.pointerId,px:e.clientX,py:e.clientY,x:t.x,y:t.y,dx:w-picture.naturalWidth*factor,dy:h-picture.naturalHeight*factor};
+  art.setPointerCapture(e.pointerId);
+ };
+ art.onpointermove=e=>{
+  if(!drag||drag.id!==e.pointerId)return;
+  const pos=v=>Math.max(0,Math.min(100,Math.round(v)));
+  if(Math.abs(drag.dx)>1)row.thumbX=pos(drag.x+100*(e.clientX-drag.px)/drag.dx);
+  if(Math.abs(drag.dy)>1)row.thumbY=pos(drag.y+100*(e.clientY-drag.py)/drag.dy);
+  update();
+ };
+ art.onlostpointercapture=()=>{drag=null};
+ return show;
+}
 // The first picture remains in "image" so previously saved albums need no migration.
 function photoEditor(row,form){
  const group=document.createElement('div');
@@ -68,6 +142,7 @@ function photoEditor(row,form){
  form.append(group);
  const input=group.querySelector('input'),list=group.querySelector('.photo-list'),status=group.querySelector('p');
  const photos=albumPhotos(row);
+ const frameCover=frameControls(group,row,dirtyNow);
  input.accept=photoTypes.join(',');
  function save(){
   row.image=photos[0]||'';
@@ -79,6 +154,7 @@ function photoEditor(row,form){
   input.required=!photos.length;
   list.replaceChildren();
   const cover=row.cover||photos[0];
+  frameCover(cover);
   const outside=cover&&!photos.includes(cover);
   for(const [i,path] of (outside?[...photos,cover]:photos).entries()){
    const external=i===photos.length;
@@ -134,7 +210,7 @@ function photoEditor(row,form){
 function showForm(){
  const form=$('#form'),tools=$('#tools'),r=rows()[idx];
  form.replaceChildren();tools.replaceChildren();
- if(!r){form.innerHTML='<p>‘항목 추가’를 눌러 첫 글을 작성하세요.</p>';return}
+ if(!r){form.innerHTML='<p>‘Add item’을 눌러 첫 글을 작성하세요.</p>';return}
  if(many()){
   tools.innerHTML=`<strong>${idx+1} / ${rows().length}</strong><button id="up" ${idx===0?'disabled':''}>위로</button><button id="down" ${idx===rows().length-1?'disabled':''}>아래로</button><button id="remove">삭제</button>`;
   const move=step=>{let a=rows();[a[idx],a[idx+step]]=[a[idx+step],a[idx]];idx+=step;dirtyNow();render()};
@@ -145,6 +221,7 @@ function showForm(){
   };
  }
  for(const f of fields()){
+  if(name==='gallery'&&f.name.startsWith('thumb'))continue;
   if(name==='gallery'&&f.type==='image'){
    if(f.name==='image')photoEditor(r,form);
    continue;
@@ -181,13 +258,13 @@ function showForm(){
    group.append(input);
   }
   if(f.description){const desc=document.createElement('small');desc.textContent=f.description;lb.append(desc)}
-  if(f.type!=='image')input.oninput=()=>{r[k]=f.type==='boolean'?input.checked:input.value;dirtyNow();if(k==='name'||k==='title')showRows()};
+  if(f.type!=='image')input.oninput=()=>{r[k]=f.type==='boolean'?input.checked:input.value;dirtyNow();if(k==='name'||k==='title'||k==='caption')showRows()};
   form.append(group);
  }
 }
 $('#form').onsubmit=e=>{e.preventDefault();$('#save').click()};
 $('#new').onclick=()=>{
- const r={};for(const f of fields())r[f.name]=f.options?.multiple?[]:f.type==='select'?f.options.values[0]:'';
+ const r={};for(const f of fields())if(!f.name.startsWith('thumb'))r[f.name]=f.options?.multiple?[]:f.type==='select'?f.options.values[0]:'';
  rows().unshift(r);idx=0;$('#find').value='';dirtyNow();render();$('#entries').scrollTop=0;$('#form input, #form textarea')?.focus();
 };
 function busy(){

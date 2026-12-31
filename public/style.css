@@ -100,9 +100,8 @@ svg{flex:none;width:20px;height:20px;vertical-align:middle}
 .gallery-grid[role=tabpanel]{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:34px 24px;border:0;background:transparent;border-radius:0;padding:0}
 .gallery-area .tabs[hidden]+.gallery-grid{margin-top:35px}
 .album-card{min-width:0;text-decoration:none;display:flex;flex-direction:column;scroll-margin-top:1rem}
-.album-art{position:relative;overflow:hidden;aspect-ratio:4/3;background:#dfe4f0}
-.album-art img{height:100%;width:100%;object-fit:cover;transition:transform .32s ease}
-.album-card:is(:hover,:focus-visible) img{transform:scale(1.035)}
+.album-art{width:100%;position:relative;overflow:hidden;aspect-ratio:var(--thumb-ratio,4/3);background:#e3e8f1}
+.album-art img{display:block;width:100%;height:var(--thumb-height,100%);object-fit:var(--thumb-fit,contain);object-position:var(--thumb-pos,50% 50%);transform-origin:var(--thumb-pos,50% 50%);transform:scale(var(--thumb-scale,1))}
 .album-count{position:absolute;bottom:12px;right:12px;display:flex;align-items:center;gap:6px;color:white;background:#0b1125cf;font:600 .86rem/1.2 Nunito,sans-serif;padding:6px 10px;border-radius:4px}
 .album-count svg{width:16px;height:16px}
 .album-info{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:14px 0 16px;flex:1;border-bottom:1px solid #bac3d8}

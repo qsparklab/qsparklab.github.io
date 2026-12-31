@@ -115,6 +115,26 @@ export function albumPhotos(entry){
  for(const src of paths)if(src&&imageSrc(src))unique.set(src.replace(/^\//,''),src);
  return [...unique.values()];
 }
+// All framing values are optional and apply only to the album card.
+export function thumbnail(row){
+ const value=(v,fallback,min,max)=>{
+  const n=Number(v);
+  return v==null||String(v).trim()===''||!Number.isFinite(n)?fallback:Math.min(max,Math.max(min,n));
+ };
+ const raw=String(row.thumbRatio||'').trim();
+ const original=raw==='원본'||raw.toLowerCase()==='auto';
+ const pair=raw.match(/^([1-9]\d{0,3})\s*[:/]\s*([1-9]\d{0,3})$/);
+ const r=pair?+pair[1]/+pair[2]:0;
+ const ratio=original?'원본':r>=0.25&&r<=4?pair[1]+':'+pair[2]:'4:3';
+ const fill=row.thumbFill===true;
+ const zoom=value(row.thumbZoom,100,25,300);
+ const x=value(row.thumbX,50,0,100), y=value(row.thumbY,50,0,100);
+ // Only numbers and fixed keywords reach the inline CSS.
+ const style='--thumb-ratio:'+(original?'auto':ratio.replace(':','/'))+
+   ';--thumb-height:'+(original?'auto':'100%')+';--thumb-fit:'+(fill?'cover':'contain')+
+   ';--thumb-scale:'+(zoom/100)+';--thumb-pos:'+x+'% '+y+'%';
+ return {ratio,fill,zoom,x,y,style};
+}
 export function albums(data){
  const used=new Set();
  return items(data.gallery).map(entry=>{
@@ -135,7 +155,7 @@ export function albums(data){
   const cover=entry.cover||photos[0];
   const filename='gallery-'+slug+'.html';
   const count=photos.length+' '+(photos.length===1?'photo':'photos');
-  return {id:'album-'+slug,year,filename,url:encodeURIComponent(filename),photos,cover,heading,subtitle,count};
+  return {id:'album-'+slug,year,thumb:thumbnail(entry),filename,url:encodeURIComponent(filename),photos,cover,heading,subtitle,count};
  });
 }
 const arrow=left=>`<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="${left?'M20 12H4m7-7-7 7 7 7':'M4 12h16m-7-7 7 7-7 7'}"/></svg>`;
@@ -151,7 +171,7 @@ function gallery(d){
  <div class="tabs" role="tablist" aria-label="Gallery year" hidden>${tabs}</div>
  <div class="gallery-grid" role="tabpanel" id="album-list" aria-labelledby="tab-all">${entries.map((a,i)=>`
  <a class="album-card" id="${a.id}" href="${a.url}" data-year="${a.year}" data-album="${i}">
-   <div class="album-art">${img(a.cover,'','',i>5)}${a.photos.length>1?`<span class="album-count" aria-label="${a.count}">${stackIcon}${a.photos.length}</span>`:''}</div>
+   <div class="album-art" style="${a.thumb.style}">${img(a.cover,'','',i>5)}${a.photos.length>1?`<span class="album-count" aria-label="${a.count}">${stackIcon}${a.photos.length}</span>`:''}</div>
    <div class="album-info"><div>${a.subtitle?`<p>${E(a.subtitle)}</p>`:''}<h2>${E(a.heading)}</h2></div>${arrow(false)}</div>
  </a>`).join('')}</div></div>`;
 }

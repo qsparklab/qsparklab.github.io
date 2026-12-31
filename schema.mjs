@@ -3,8 +3,12 @@ const req = (name,label,type='string',more={}) => ({name,label,type,required:tru
 const opt = (name,label,type='string',more={}) => ({name,label,type,...more});
 const img = (name,label) => req(name,label,'image');
 const file = (name,label,fields) => ({name,label,type:'file',path:'content/'+name+'.json',format:'json',fields});
+const listTitle=name=>name==='members'?'{name}':name==='gallery'?'{title} {caption}':'{title}';
 const many = (name,label,fields) => file(name,label,[
-  {name:'items',label,type:'object',list:true,fields}
+  {name:'items',label,type:'object',
+   description:'첫 항목 위에 넣으려면 Item 1의 ⋯ 메뉴에서 Insert above를 선택하세요.',
+   list:{collapsible:{collapsed:false,summary:'Item {index} · '+listTitle(name)}},
+   fields}
 ]);
 const link = opt('link','원문 링크','string',{description:'https://로 시작하는 전체 주소 또는 DOI를 입력하세요.'});
 const entry = [req('title','제목','text'),req('details','저자 · 행사명 또는 출원 정보','text'),link];
@@ -36,7 +40,12 @@ export const schema={
    opt('year','분류 연도','string',{description:'제목에 연도가 없거나 다른 연도로 분류할 때만 네 자리 연도를 입력하세요.',pattern:'^(?:[0-9]{4})?$'}),
    img('image','첫 번째 사진'),
    opt('photos','추가 사진','image',{options:{multiple:true,unique:true},description:'한 번에 여러 장을 선택할 수 있습니다. 첫 번째 사진 아래에 순서대로 표시됩니다.'}),
-   opt('cover','목록 대표 사진','image',{description:'미디어에서 대표 사진 한 장을 선택하세요. 비워 두면 첫 번째 사진을 사용합니다. 본문 순서는 바뀌지 않습니다.'})
+   opt('cover','목록 대표 사진','image',{description:'미디어에서 대표 사진 한 장을 선택하세요. 비워 두면 첫 번째 사진을 사용합니다. 본문 순서는 바뀌지 않습니다.'}),
+   opt('thumbRatio','미리보기 비율','string',{"description":"빈칸은 4:3입니다. 원본 또는 3:4, 1:1, 16:9처럼 가로:세로를 적으세요. 1:4부터 4:1까지 지원합니다."}),
+   opt('thumbFill','미리보기 틀 가득 채우기','boolean',{"default":false,"description":"끄면 사진 전체가 들어갑니다. 켜면 여백을 없애기 위해 일부가 잘릴 수 있습니다."}),
+   opt('thumbZoom','미리보기 배율 (%)','number',{"default":100,"options":{"min":25,"max":300},"description":"기본 100. 사진을 작게 하려면 80, 확대하려면 120처럼 입력하세요."}),
+   opt('thumbX','가로 위치 (%)','number',{"default":50,"options":{"min":0,"max":100},"description":"왼쪽 0 · 가운데 50 · 오른쪽 100. 가로로 잘리거나 여백이 있을 때 적용됩니다."}),
+   opt('thumbY','세로 위치 (%)','number',{"default":50,"options":{"min":0,"max":100},"description":"위 0 · 가운데 50 · 아래 100. 얼굴 위쪽이 잘리면 값을 낮춰 보세요."})
  ]),
  file('contact','연락처와 공통 이미지',[req('email','대표 이메일'),req('phone','대표 전화번호'),req('address','주소'),req('map','지도 위치 · 위도,경도 또는 주소'),req('department','학부명'),req('departmentUrl','학부 홈페이지'),req('college','대학명'),req('collegeUrl','대학 홈페이지'),req('university','학교명'),img('logo','로고'),img('image','Contact 배경'),img('membersCover','Members 배경'),img('researchCover','Research 배경'),img('publicationsCover','Publications 배경'),img('galleryCover','Gallery 배경')])
  ]};
