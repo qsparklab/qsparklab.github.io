@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {routes,body,escape as E,fileFor,labName,labAlias,identity} from './view.mjs';
+import {routes,body,albums,escape as E,fileFor,labName,labAlias,identity} from './view.mjs';
 import {schema} from './schema.mjs';
 process.chdir(path.dirname(fileURLToPath(import.meta.url)));
 const base=(process.env.SITE_URL||'').replace(/\/+$/,'');
@@ -22,10 +22,14 @@ for (const file of schema.content) {
         if (value!=null&&!Array.isArray(value))throw Error(file.path+' needs an array');
         for(const child of value||[])validate(child,f.fields);
       } else if (f.type==='image'&&value) {
-        if (!/^\/?media\/[^?#\\]+\.(?:png|jpg|jpeg|webp|gif|avif|jfif)$/i.test(value)||value.includes('..'))throw Error(file.path+' • 확인이 필요한 이미지 경로 '+value);
-        const fileName=value.replace(/^\//,'');
-        if(!fs.existsSync('public/'+fileName))throw Error(file.path+' • 파일이 없습니다. '+fileName);
-        media.add(fileName);
+        const sources=f.options?.multiple?value:[value];
+        if(!Array.isArray(sources))throw Error(file.path+' • '+f.label+' 항목에 사진 목록을 입력하세요.');
+        for(const src of sources){
+          if (typeof src!=='string'||!/^\/?media\/[^?#\\]+\.(?:png|jpg|jpeg|webp|gif|avif|jfif)$/i.test(src)||src.includes('..'))throw Error(file.path+' • 확인이 필요한 이미지 경로 '+src);
+          const fileName=src.replace(/^\//,'');
+          if(!fs.existsSync('public/'+fileName))throw Error(file.path+' • 파일이 없습니다. '+fileName);
+          media.add(fileName);
+        }
       } else if(f.type==='select'&&!f.options.values.includes(value))throw Error(file.path+' • '+value);
       else if(f.name==='link'&&value&&!/^(?:https?:\/\/\S+|10\.\d{4,9}\/\S+)$/i.test(value))throw Error('링크 또는 DOI를 확인하세요. '+value);
     }
@@ -79,17 +83,22 @@ const descriptions={
 };
 const root=base+'/';
 const asset=s=>root+s.replace(/^\//,'').split('/').map(encodeURIComponent).join('/');
-function linkedData(key,url){
+function linkedData(key,url,title,description,album){
  const siteId=root+'#website',labId=root+'#lab',uniId=root+'#university';
  const professorId=root+'members.html#professor';
  const ref=id=>({'@id':id});
  const isHome=key==='home';
  const page={
   '@type':key==='contact'?'ContactPage':key==='members'?'AboutPage':'WebPage',
-  '@id':url+'#webpage',url,name:titles[key],description:descriptions[key],
+  '@id':url+'#webpage',url,name:title,description,
   isPartOf:ref(siteId),about:ref(labId),
   ...(isHome?{mainEntity:ref(labId)}:key==='members'?{mainEntity:ref(professorId)}:{})
  };
+ if(album){
+  page['@type']='ImageGallery';
+  page.image=album.photos.map(asset);
+  page.thumbnailUrl=asset(album.cover);
+ }
  const graph=[page];
  if(isHome){
   graph.push({
@@ -116,28 +125,32 @@ function linkedData(key,url){
  return {'@context':'https://schema.org','@graph':graph};
 }
 const urls=[];
-for(const key of Object.keys(routes)){
- const filename=fileFor(key);
- const url=root+(key==='home'?'':filename);
+function render(key,album=null,index=null){
+ const filename=album?.filename||fileFor(key);
+ const url=root+(album?.url??(key==='home'?'':filename));
+ const title=album?[album.heading,album.subtitle,'Gallery',labName].filter(Boolean).join(' | '):titles[key];
+ const description=album?[album.heading,album.subtitle,album.count,labName].filter(Boolean).join(' · '):descriptions[key];
  urls.push(url);
  const meta=base?`<link rel="canonical" href="${url}">
 <meta property="og:url" content="${url}">
-<meta property="og:image" content="${E(asset(contact.logo))}">
-<script type="application/ld+json">${JSON.stringify(linkedData(key,url)).replaceAll('<','\\u003c')}</script>`:'';
+<meta property="og:image" content="${E(asset(album?.cover||contact.logo))}">
+<script type="application/ld+json">${JSON.stringify(linkedData(key,url,title,description,album)).replaceAll('<','\\u003c')}</script>`:'';
  write(filename,`<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${E(titles[key])}</title>
-<meta name="description" content="${E(descriptions[key])}">
+<title>${E(title)}</title>
+<meta name="description" content="${E(description)}">
 <meta name="robots" content="${base?'index,follow':'noindex,nofollow'}">
 <meta property="og:site_name" content="${labName}">
-<meta property="og:type" content="website"><meta property="og:title" content="${E(titles[key])}">
-<meta property="og:description" content="${E(descriptions[key])}">
+<meta property="og:type" content="website"><meta property="og:title" content="${E(title)}">
+<meta property="og:description" content="${E(description)}">
 ${meta}
 <link rel="icon" href="${E(contact.logo.replace(/^\//,''))}">
 <link rel="stylesheet" href="style.css">
 <script defer src="site.js"></script>
-</head><body class="${key}">${body(key,content)}</body></html>`);
+</head><body class="${key}">${body(key,content,index)}</body></html>`);
 }
+for(const key of Object.keys(routes))render(key);
+albums(content).forEach((album,i)=>render('gallery',album,i));
 if(base)write('sitemap.xml',`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(url=>'<url><loc>'+url+'</loc></url>').join('\n')}\n</urlset>`);
 write('robots.txt',base?'User-agent: *\nAllow: /\nSitemap: '+base+'/sitemap.xml\n':'User-agent: *\nDisallow: /\n');
 console.log('Built',urls.length,'pages and',media.size,'images.',base||'Private preview');

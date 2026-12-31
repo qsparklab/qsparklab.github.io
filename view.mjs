@@ -98,7 +98,7 @@ function publications(d){
   const entries=items(d[id]);
   return [id,label,entries.map((p,i)=>{
    const title=href(p.link)?`<a href="${href(p.link)}" target="_blank" rel="noopener noreferrer">${E(p.title)}</a>`:E(p.title);
-   return `<p class="reference">${entries.length-i}. ${id==='journals'?`${emph(p.authors,['Kim, B.',p.highlight]).replaceAll('Kim, B.</strong>*','Kim, B.*</strong>')}, ${title} <em>${E(p.journal)}</em>`:`<strong>${title}</strong><br>${br(p.details)}`}</p>`;
+   return `<p class="reference">${entries.length-i}. ${id==='journals'?`${emph(p.authors,['Kim, B.',p.highlight]).replaceAll('Kim, B.</strong>*','Kim, B.*</strong>')}, ${title} <em>${E(p.journal)}</em>`:`<strong>${title}</strong><br>${id==='patent'?detailText(p.details,p.highlight):br(p.details)}`}</p>`;
   }).join('')];
  }));
 }
@@ -108,9 +108,69 @@ function research(d){
  return `<article><div class="description"><h2>${E(r.title)}</h2><p>${br(r.description)}</p></div>${img(r.image1,r.title,'figure',true)}<div class="figures">${imgs.map(v=>img(v,r.title,'',true)).join('')}</div></article>`;
  }).join('')}</div>`;
 }
+// Reuse the existing first image. A cover changes only the thumbnail, never the photo order.
+export function albumPhotos(entry){
+ const paths=[entry.image,...(Array.isArray(entry.photos)?entry.photos:[])];
+ const unique=new Map();
+ for(const src of paths)if(src&&imageSrc(src))unique.set(src.replace(/^\//,''),src);
+ return [...unique.values()];
+}
+export function albums(data){
+ const used=new Set();
+ return items(data.gallery).map(entry=>{
+  const title=String(entry.title||'').trim(), caption=String(entry.caption||'').trim();
+  const match=title.match(/^(\d{4})[./-](\d\d?)[./-](\d\d?)(?:\s+|$)/);
+  const date=match?match[0].trim():'';
+  const override=String(entry.year||'').trim();
+  const year=/^\d{4}$/.test(override)?override:title.match(/(?:^|\D)(\d{4})(?!\d)/)?.[1]||'other';
+  const extra=title.slice(date.length).trim();
+  const heading=caption||extra||title||'Gallery';
+  const subtitle=[date,caption&&extra].filter(t=>t&&t!==heading).join(' · ');
+  const base=(date||title).normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,'-')
+    .replace(/^-|-$/g,'').slice(0,48)||'event';
+  let slug=base,n=2;
+  while(used.has(slug))slug=base+'-'+n++;
+  used.add(slug);
+  const photos=albumPhotos(entry);
+  const cover=entry.cover||photos[0];
+  const filename='gallery-'+slug+'.html';
+  const count=photos.length+' '+(photos.length===1?'photo':'photos');
+  return {id:'album-'+slug,year,filename,url:encodeURIComponent(filename),photos,cover,heading,subtitle,count};
+ });
+}
+const arrow=left=>`<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="${left?'M20 12H4m7-7-7 7 7 7':'M4 12h16m-7-7 7 7-7 7'}"/></svg>`;
+const stackIcon='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="7" y="3" width="14" height="14" rx="2"/><path d="M3 7v12a2 2 0 0 0 2 2h12"/></svg>';
 function gallery(d){
- return `<div class="gallery-grid">${items(d.gallery).map((g,i)=>`<button data-slide="${i}">${img(g.image,g.caption||g.title,'',i>5)}<span><strong>${E(g.title)}</strong>${E(g.caption)}</span></button>`).join('')}</div>
- <dialog id="viewer">${close}<div><button data-dir="-1" aria-label="Previous photo">‹</button><img alt=""><button data-dir="1" aria-label="Next photo">›</button></div><p aria-live="polite"></p></dialog>`;
+ const entries=albums(d);
+ if(!entries.length)return '<p class="empty">No albums yet.</p>';
+ const years=[...new Set(entries.map(a=>a.year))].sort((a,b)=>(Number(b)||0)-(Number(a)||0));
+ const tabs=['all',...years].map((year,i)=>
+   `<button role="tab" id="tab-${year}" aria-selected="${!i}" aria-controls="album-list" data-year="${year}" tabindex="${i?-1:0}">${year==='all'?'All':year==='other'?'Other':year}</button>`
+ ).join('');
+ return `<div class="gallery-area frame">
+ <div class="tabs" role="tablist" aria-label="Gallery year" hidden>${tabs}</div>
+ <div class="gallery-grid" role="tabpanel" id="album-list" aria-labelledby="tab-all">${entries.map((a,i)=>`
+ <a class="album-card" id="${a.id}" href="${a.url}" data-year="${a.year}" data-album="${i}">
+   <div class="album-art">${img(a.cover,'','',i>5)}${a.photos.length>1?`<span class="album-count" aria-label="${a.count}">${stackIcon}${a.photos.length}</span>`:''}</div>
+   <div class="album-info"><div>${a.subtitle?`<p>${E(a.subtitle)}</p>`:''}<h2>${E(a.heading)}</h2></div>${arrow(false)}</div>
+ </a>`).join('')}</div></div>`;
+}
+function albumDetail(d,index){
+ const entries=albums(d), a=entries[index];
+ if(!a)return gallery(d);
+ const back=`<a class="album-back" href="gallery.html#${encodeURIComponent(a.id)}" data-album="list">${arrow(true)} Back to Gallery</a>`;
+ const adjacent=(i,label,filtered=false)=>entries[i]?`<a href="${entries[i].url}${filtered?'?tab='+a.year:''}" data-album="${i}"><span>${label}</span><strong>${E(entries[i].heading)}</strong></a>`:'<span></span>';
+ const siblings=entries.map((e,i)=>e.year===a.year?i:-1).filter(i=>i!==-1);
+ const j=siblings.indexOf(index);
+ return `<article class="album-page" data-year="${a.year}">
+ <div class="album-top">${back}<span>${a.count}</span></div>
+ <header><h1>${E(a.heading)}</h1>${a.subtitle?`<p>${E(a.subtitle)}</p>`:''}</header>
+ <div class="album-stream">${a.photos.map((src,i)=>`
+  <button type="button" data-slide="${i}" aria-label="Enlarge photo ${i+1} of ${a.photos.length}">${img(src,a.heading+' · '+(i+1)+' / '+a.photos.length,'',i>0)}</button>`).join('')}</div>
+ <nav class="album-links" aria-label="Other albums">${adjacent(index-1,'Previous album')}${back}${adjacent(index+1,'Next album')}</nav>
+ <nav class="album-links" data-filtered hidden aria-label="Albums in this year">${adjacent(siblings[j-1],'Previous album',true)}${back}${adjacent(siblings[j+1],'Next album',true)}</nav>
+ </article>
+ <dialog id="viewer" aria-label="Enlarged photo">${close}<div><button data-dir="-1" aria-label="Previous photo">‹</button><img alt=""><button data-dir="1" aria-label="Next photo">›</button></div><p aria-live="polite"></p></dialog>`;
 }
 function contact({contact:c}){
  const q=encodeURIComponent(c.map||c.address);
@@ -118,7 +178,9 @@ function contact({contact:c}){
  <iframe loading="lazy" title="University of Ulsan • Building 7" src="https://www.google.com/maps?q=${q}&amp;z=16&amp;hl=ko&amp;output=embed" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
  <div class="addresses"><p><strong>Address</strong> : <a target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&amp;query=${q}">${E(c.address)}</a></p><p><strong>Mail</strong> : ${email(c.email)}</p><p><strong>Phone</strong> : ${tel(c.phone)}</p></div>${img(c.logo,'Q-SPARK','small-logo')}</section>`;
 }
-export function body(key,d){
+export function body(key,d,albumIndex=null){
+ if(key==='gallery' && albumIndex!=null)
+  return `${header(key,d.contact)}<main>${albumDetail(d,albumIndex)}</main>${footer(d.contact,d.recruit,key)}`;
  const hero=key==='home'||key==='contact'?'':`<div class="cover frame">${img(d.contact[key+'Cover'])}<h1>${routes[key]}</h1></div>`;
  return `${header(key,d.contact)}<main>${hero}${({home,members,research,publications,gallery,contact})[key](d)}</main>${footer(d.contact,d.recruit,key)}`;
 }

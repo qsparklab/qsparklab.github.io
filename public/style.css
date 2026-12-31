@@ -95,12 +95,39 @@ svg{flex:none;width:20px;height:20px;vertical-align:middle}
 .figures img:first-child:nth-last-child(3){width:51%}
 .figures img:nth-child(2):nth-last-child(2){width:6.4%}
 .figures img:nth-child(3){width:34%}
-.gallery-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px;margin-top:30px}
-.gallery-grid button{display:flex;flex-direction:column;align-items:center}
-.gallery-grid img{height:clamp(152px,13.6vw,320px);width:100%;object-fit:contain;transition:filter .25s}
-.gallery-grid button:hover img{filter:brightness(.88)}
-.gallery-grid span{font:400 .875rem/1.45 Poppins,Nunito,sans-serif;display:block;background:#e9e7e7;width:100%;padding:10px 7px 9px;min-height:68px;flex:1}
-.gallery-grid strong{display:block;font-size:1.125rem;font-weight:600;font-style:italic;margin-bottom:2px}
+/* Gallery */
+.gallery-area .tabs{flex-wrap:wrap}
+.gallery-grid[role=tabpanel]{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:34px 24px;border:0;background:transparent;border-radius:0;padding:0}
+.gallery-area .tabs[hidden]+.gallery-grid{margin-top:35px}
+.album-card{min-width:0;text-decoration:none;display:flex;flex-direction:column;scroll-margin-top:1rem}
+.album-art{position:relative;overflow:hidden;aspect-ratio:4/3;background:#dfe4f0}
+.album-art img{height:100%;width:100%;object-fit:cover;transition:transform .32s ease}
+.album-card:is(:hover,:focus-visible) img{transform:scale(1.035)}
+.album-count{position:absolute;bottom:12px;right:12px;display:flex;align-items:center;gap:6px;color:white;background:#0b1125cf;font:600 .86rem/1.2 Nunito,sans-serif;padding:6px 10px;border-radius:4px}
+.album-count svg{width:16px;height:16px}
+.album-info{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:14px 0 16px;flex:1;border-bottom:1px solid #bac3d8}
+.album-info>svg{color:var(--blue);margin-right:4px}
+.album-info h2{font:600 clamp(1.12rem,1.6vw,1.42rem)/1.35 Poppins,Nunito,sans-serif;letter-spacing:-.025em;word-break:keep-all}
+.album-info p,.album-page header p{color:#4c5876;font-size:.96rem;font-variant-numeric:tabular-nums;line-height:1.4}
+.album-info p{margin-bottom:4px}
+.album-page{width:min(88.2%,1000px);margin:34px auto 0}
+.album-top,.album-links{border-bottom:1px solid #bac3d8;display:flex;align-items:center;justify-content:space-between;gap:10px;color:#445071}
+.album-top{padding:0 0 12px}
+.album-back{display:inline-flex;align-items:center;gap:8px;font-weight:700;color:var(--blue);min-height:44px;text-decoration:none}
+.album-page a:hover{text-decoration:underline}
+.album-page header{padding:34px 0;text-align:center}
+.album-page h1{font-size:clamp(2rem,4.5vw,3.35rem);line-height:1.25;word-break:keep-all}
+.album-page header p{margin-top:10px;font-size:1.07rem}
+.album-stream{display:grid;gap:clamp(16px,2.6vw,36px);justify-items:center}
+.album-stream button{display:block;max-width:100%;cursor:zoom-in;min-width:0}
+.album-stream img{width:auto;height:auto;margin:auto;max-width:100%;max-height:1050px}
+.album-links{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);border-top:1px solid #bac3d8;margin-top:36px;padding:18px 0}
+.album-links a:not(.album-back){display:grid;gap:4px;text-decoration:none}
+.album-links a:not(.album-back):hover strong{text-decoration:underline}
+.album-links a:last-child{text-align:right}
+.album-links a span{font-size:.86rem}
+.album-links strong{color:#182440}
+#viewer.single [data-dir]{visibility:hidden}
 .city img{width:100%;height:430px;object-fit:cover}
 .contact-box{width:min(952px,80%);margin:-94px auto 50px;position:relative;text-align:center;background:white;padding:37px 10px 25px}
 .contact-box h1{margin-bottom:32px}
@@ -162,7 +189,7 @@ body:has(dialog[open]){overflow:hidden}
 .prof-top h2{font-size:2.5rem}.prof-top h2 small{font-size:1.8rem}.education{grid-template-columns:160px 1fr;padding:40px 25px}.education h3{font-size:1.875rem}
 .prof-top p,.prof-top .quote{margin:10px 0}.tabs{gap:6px}.tabs button{padding:10px 18px;min-height:50px}
 .welcome h1{font-size:2.4rem}.welcome{padding:54px 16px 40px}.cover,.members .cover{height:210px}.contact-box{width:86%}
-.gallery-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.gallery-grid[role=tabpanel]{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 18px}
 .recruitment h2{font-size:1.24rem}.recruitment p,.recruitment .field{font-size:1rem}
 }
 @media (max-width:650px){
@@ -184,7 +211,14 @@ body:has(dialog[open]){overflow:hidden}
 .student{display:block;padding:17px 14px 12px}.student .portrait{width:97px;height:130px;margin:0 auto 12px}.student h2{text-align:center;font-size:1.5rem}.student h3{text-align:center;margin-left:0;font-size:1.24rem}.student h2 small{display:block;font-size:1rem;margin:0}
 .student-mail{margin-right:0}.more{position:static;display:block;margin:2px 15px 16px auto}.details{padding:12px 12px 30px}
 .description h2,.contact-box h1{font-size:1.86rem;line-height:1.26}.description{padding:14px}.description p{line-height:1.55;margin-top:14px}.topics article{margin-bottom:40px}
-.gallery-grid{gap:10px;margin:19px 9px 0}.gallery-grid img{height:34vw}.gallery-grid strong{font-size:.98rem}.gallery-grid span{min-height:64px;padding:7px 3px}
+.gallery-grid[role=tabpanel]{gap:20px 12px}.gallery-area .tabs button{min-width:70px}
+.album-info{padding:10px 0;align-items:flex-start}.album-info>svg{display:none}
+.album-info h2{font-size:1rem}.album-info p{font-size:.79rem}
+.album-count{right:7px;bottom:7px;font-size:.76rem;padding:4px 7px}
+.album-page{width:92%;margin-top:14px}.album-top{padding-bottom:5px;font-size:.92rem}
+.album-page header{padding:22px 0}.album-page header p{font-size:.94rem;margin-top:6px}
+.album-links{margin-top:22px;padding:10px 0;grid-template-columns:1fr 1fr}
+.album-links .album-back{grid-area:2/1/3/3;justify-self:center}
 .city{margin-top:24px}.city img{height:210px}.contact-box{margin-top:-50px;padding-top:23px}
 .contact-box iframe{height:300px}.contact-box h1{margin-bottom:20px}
 .floating{width:47px;border-radius:14px;right:11px;bottom:14px}.floating svg{width:23px}

@@ -5,14 +5,28 @@
   document.addEventListener('click',e=>{if(!e.target.closest('.mast'))menu.setAttribute('aria-expanded','false')});
   document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.setAttribute('aria-expanded','false')});
   const tabs=all('[role=tab]');
+  const grid=$('#album-list'), cards=all('.album-card');
   function choose(tab,save=true){
     tabs.forEach(button=>{
       const on=button===tab;
       button.setAttribute('aria-selected',String(on));
       button.tabIndex=on?0:-1;
-      document.getElementById(button.getAttribute('aria-controls')).hidden=!on;
+      if(!grid)document.getElementById(button.getAttribute('aria-controls')).hidden=!on;
     });
-    if(save&&window.self===window.top)history.replaceState(null,'','?tab='+tab.getAttribute('aria-controls'));
+    const key=tab.dataset.year||tab.getAttribute('aria-controls');
+    if(grid){
+      grid.setAttribute('aria-labelledby',tab.id);
+      for(const card of cards){
+        card.hidden=key!=='all'&&card.dataset.year!==key;
+        card.setAttribute('href',card.getAttribute('href').split('?')[0]+(key==='all'?'':'?tab='+key));
+      }
+    }
+    if(save&&window.self===window.top){
+      const url=new URL(location.href);
+      if(key==='all')url.searchParams.delete('tab');else url.searchParams.set('tab',key);
+      if(grid)url.hash='';
+      history.replaceState(null,'',url);
+    }
   }
   tabs.forEach((t,i)=>{
     t.onclick=()=>choose(t);
@@ -22,8 +36,16 @@
     };
   });
   const query=new URLSearchParams(location.search);
-  const selected=tabs.find(t=>t.getAttribute('aria-controls')===query.get('tab'));
+  const active=document.body.dataset.galleryTab||query.get('tab');
+  if(grid)$('.gallery-area .tabs').hidden=false;
+  const selected=tabs.find(t=>(t.dataset.year||t.getAttribute('aria-controls'))===active);
   if(selected)choose(selected,false);
+  const article=$('.album-page');
+  if(article && active===article.dataset.year){
+    $('.album-links:not([data-filtered])').hidden=true;
+    $('.album-links[data-filtered]').hidden=false;
+    all('.album-back').forEach(link=>link.setAttribute('href','gallery.html?tab='+active+link.hash));
+  }
   function openPopup(dialog){
     if(!dialog||dialog.open||document.querySelector('dialog[open]'))return;
     dialog.showModal();dialog.scrollTop=0;
@@ -53,10 +75,11 @@
     const current=photos[index].querySelector('img');
     const big=viewer.querySelector('img');
     big.src=current.src;big.alt=current.alt;
-    viewer.querySelector('p').textContent=[photos[index].querySelector('strong').textContent,current.alt].filter((v,i,a)=>v&&a.indexOf(v)===i).join('  ·  ')+'   ('+(index+1)+' / '+photos.length+')';
+    viewer.querySelector('p').textContent=current.alt;
   }
-  if(viewer){
+  if(viewer&&photos.length){
     photos.forEach((b,i)=>b.onclick=()=>{slide(i);openPopup(viewer)});
+    if(photos.length===1)viewer.classList.add('single');
     all('[data-dir]').forEach(b=>b.onclick=()=>slide(index+Number(b.dataset.dir)));
     viewer.onkeydown=e=>{if(e.key==='ArrowLeft')slide(index-1);if(e.key==='ArrowRight')slide(index+1)};
     let startX=0;

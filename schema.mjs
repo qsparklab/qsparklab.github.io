@@ -26,8 +26,18 @@ export const schema={
  ]),
  many('research','연구 주제',[req('title','연구 제목'),req('description','연구 설명','text'),opt('image1','대표 그림','image'),opt('image2','추가 그림 1','image'),opt('image3','추가 그림 2','image'),opt('image4','추가 그림 3','image')]),
  many('journals','학술지 논문',[req('title','논문 제목','text'),req('authors','저자 전체','text'),req('journal','저널 · 권(호) · 쪽 · 연도'),opt('highlight','추가로 굵게 표시할 저자'),link]),
- many('patent','특허',entry),many('conference','학회 발표',entry),
- many('gallery','갤러리',[req('title','날짜 또는 제목'),opt('caption','사진 설명'),img('image','사진')]),
+ many('patent','특허',[
+   entry[0],req('details','발명자 · 출원 정보','text'),
+   opt('highlight','굵게 표시할 발명자 이름','text',{description:'위 발명자 정보에서 이름을 그대로 복사해 한 줄에 한 명씩 입력하세요. 비우면 이름을 강조하지 않습니다.'}),link
+ ]),many('conference','학회 발표',entry),
+ many('gallery','갤러리',[
+   req('title','날짜 또는 제목','string',{description:'예시 2026/10/02. 네 자리 연도를 읽어 탭을 자동으로 만듭니다.'}),
+   opt('caption','행사명 또는 설명'),
+   opt('year','분류 연도','string',{description:'제목에 연도가 없거나 다른 연도로 분류할 때만 네 자리 연도를 입력하세요.',pattern:'^(?:[0-9]{4})?$'}),
+   img('image','첫 번째 사진'),
+   opt('photos','추가 사진','image',{options:{multiple:true,unique:true},description:'한 번에 여러 장을 선택할 수 있습니다. 첫 번째 사진 아래에 순서대로 표시됩니다.'}),
+   opt('cover','목록 대표 사진','image',{description:'미디어에서 대표 사진 한 장을 선택하세요. 비워 두면 첫 번째 사진을 사용합니다. 본문 순서는 바뀌지 않습니다.'})
+ ]),
  file('contact','연락처와 공통 이미지',[req('email','대표 이메일'),req('phone','대표 전화번호'),req('address','주소'),req('map','지도 위치 · 위도,경도 또는 주소'),req('department','학부명'),req('departmentUrl','학부 홈페이지'),req('college','대학명'),req('collegeUrl','대학 홈페이지'),req('university','학교명'),img('logo','로고'),img('image','Contact 배경'),img('membersCover','Members 배경'),img('researchCover','Research 배경'),img('publicationsCover','Publications 배경'),img('galleryCover','Gallery 배경')])
  ]};
 

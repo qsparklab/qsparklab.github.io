@@ -41,3 +41,14 @@ main{padding:0 14px 42px}header span{display:none}header{gap:10px}.panes{gap:10p
 .panes{display:block}aside{max-width:none;width:100%;margin-bottom:12px}#entries{max-height:158px}.notice{padding:10px 12px;display:block}.notice button{margin-top:8px;font-size:.84rem;min-height:30px;padding:4px 9px}#edit{padding:16px}h1{font-size:1.35rem}.bar button,.bottom button{padding:7px 10px;font-size:.88rem}
 .bar h2{font-size:1rem}#preview{padding:10px 6px}#tools strong{font-size:.8rem}}
 
+.album-editor{min-width:0}
+.album-editor p{color:#445679;font-size:.88rem;margin:6px 0}
+.photo-list{display:grid;gap:8px}
+.photo-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px;border:1px solid #d8deec;border-radius:8px}
+.photo-row:has(:checked){border-color:#526ccb;background:#eff4ff}
+.photo-row img{width:88px;height:70px;object-fit:contain;background:#e4e7f0;border-radius:5px}
+.photo-row label{display:flex;align-items:center;gap:6px;cursor:pointer;margin-right:auto;font-size:.9rem;min-height:36px}
+.photo-row input[type=radio]{width:17px;height:17px;min-height:0;margin:0 0 0 4px;accent-color:#2942a0}
+.photo-row button{padding:5px 8px;font-size:.84rem;min-height:34px}
+.photo-row button:last-child{color:#a72121}
+@media(max-width:490px){.photo-row label{flex:1 0 50%}.photo-row button{flex:1}}
